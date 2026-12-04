@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142238">
+    <meta name="description"
+        content="Convert hexadecimal to binary with our free converter. Handle large hex values, follow step-by-step results, copy binary output, and use the conversion chart.">
+    <link rel="canonical" href="https://hextobinary.com/">
+    <link rel="icon" href="favicon.ico" sizes="any" type="image/x-icon">
+    <title>Hex to Binary Converter - Convert Hexadecimal to Binary Online</title>
+    <link rel="stylesheet" href="redesign.css">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7906466123371860"
+        crossorigin="anonymous"></script>
+    <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Hex to Binary Converter",
+        "url": "https://hextobinary.com/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "description": "Convert hexadecimal values to binary locally, with nibble grouping, leading-zero controls, and conversion steps.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Convert Hex to Binary Manually",
+        "description": "Convert each hexadecimal digit to its four-bit binary equivalent using the 8-4-2-1 place values.",
+        "step": [
+          { "@type": "HowToStep", "name": "Separate the hex digits", "text": "Write down each hexadecimal digit in order. Each digit has a value from 0 to 15." },
+          { "@type": "HowToStep", "name": "Convert each digit to four bits", "text": "Use the 8-4-2-1 place values to express each digit as a four-bit binary number." },
+          { "@type": "HowToStep", "name": "Join the groups", "text": "Place the four-bit groups side by side. Keep the spaces if you want to make each original hex digit visible." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "How do you convert hexadecimal to binary?", "acceptedAnswer": { "@type": "Answer", "text": "Convert each hexadecimal digit to its four-bit binary equivalent, then join the groups in the same order. For example, hexadecimal A is 1010, so 2A becomes 0010 1010 when leading zeros are preserved." } },
+          { "@type": "Question", "name": "Why does each hex digit equal four binary bits?", "acceptedAnswer": { "@type": "Answer", "text": "A binary group of four bits has 16 possible values, from 0000 to 1111. Hexadecimal also has 16 symbols (0–9 and A–F), so one hex digit maps exactly to four bits: 2⁴ = 16." } },
+          { "@type": "Question", "name": "Should I keep leading zeros in a binary conversion?", "acceptedAnswer": { "@type": "Answer", "text": "For 2F, preserving its 8-bit width gives 0010 1111; removing leading zeros gives 101111. Keep zeros when the bit width matters, such as bytes, colors, or memory values. Turn the option off to see the shortest numeric binary representation." } },
+          { "@type": "Question", "name": "Can I convert hex color codes such as #FF5733?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Enter a six-digit color code with or without the # prefix. The converter handles each red, green, and blue pair as an 8-bit value." } },
+          { "@type": "Question", "name": "Does this converter support 0x prefixes and large numbers?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. You can enter values with 0x or 0X prefixes, and the converter uses BigInt for the decimal value so large inputs are not rounded or overflowed." } },
+          { "@type": "Question", "name": "Is my input sent to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Conversion runs locally in your browser. The tool does not send your input to a server." } }
+        ]
+      }
+    ]
+  }
+  </script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#top">Skip to converter</a>
+    <header class="site-header">
+        <a class="wordmark" href="#top"><img class="brand-logo" src="logo.png" alt="Hex to Binary Converter"></a>
+        <nav class="header-nav" aria-label="Page navigation">
+            <a href="#conversion-table">Conversion table</a>
+            <a href="#how-it-works">How it works</a>
+        </nav>
+    </header>
+
+    <aside class="ad-slot-top" aria-label="Advertisement">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7906466123371860"
+            data-ad-slot="9428773121" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+        </script>
+    </aside>
+
+    <div class="page-layout">
+        <main id="top">
+            <section class="hero page-shell" aria-labelledby="page-title">
+                <div class="hero-copy">
+                    <h1 id="page-title">Hex to Binary Converter</h1>
+                    <p class="hero-description">Convert base-16 values to binary. Prefixes, leading zeros, and large
+                        numbers
+                        are supported.</p>
+                </div>
+
+                <section class="converter" aria-label="Number base converter">
+                    <div class="converter-grid">
+                        <div class="input-panel">
+                            <div class="panel-heading">
+                                <label for="source-input" id="source-label">Hexadecimal Input
+                                    <span>(Base-16)</span></label>
+                                <span class="input-hint" id="input-hint">HEX</span>
+                            </div>
+                            <div class="samples" aria-label="Try a sample">
+                                <button type="button" class="sample-chip" data-value="FF">FF</button>
+                                <button type="button" class="sample-chip" data-value="0x1A3">0x1A3</button>
+                                <button type="button" class="sample-chip" data-value="#FF5733">#FF5733</button>
+                                <button type="button" class="sample-chip" data-value="DEADBEEF">DEADBEEF</button>
+                            </div>
+                            <textarea id="source-input" spellcheck="false" autocapitalize="off" autocomplete="off"
+                                aria-describedby="input-hint input-error" aria-label="Hexadecimal input"
+                                placeholder="Type a hexadecimal value" rows="3">1A3</textarea>
+                            <p class="input-error" id="input-error" role="status" aria-live="polite"></p>
+                            <div class="input-actions">
+                                <button type="button" class="button button-quiet" id="paste-button">Paste</button>
+                                <button type="button" class="button button-quiet" id="clear-button">Clear</button>
+                                <button type="button" class="button button-swap" id="swap-button">Swap to Binary →
+                                    Hex</button>
+                            </div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="panel-heading">
+                                <span id="result-label">Binary Output <span>(Base-2)</span></span>
+                                <span class="input-hint" id="output-hint">BIN</span>
+                            </div>
+                            <div class="format-options">
+                                <label class="check-option"><input id="group-toggle" type="checkbox" checked>
+                                    <span>Group by
+                                        4-bit nibbles</span></label>
+                                <label class="check-option"><input id="zeros-toggle" type="checkbox" checked>
+                                    <span>Preserve
+                                        leading zeros</span></label>
+                                <label class="pad-option" for="pad-select"><span>Pad to</span>
+                                    <select id="pad-select" aria-label="Pad output to bit width">
+                                        <option value="0">No padding</option>
+                                        <option value="8">Byte (8-bit)</option>
+                                        <option value="16">Word (16-bit)</option>
+                                        <option value="32">DWord (32-bit)</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <output class="result-box" id="result-output" for="source-input"
+                                aria-labelledby="result-label" aria-live="polite">0001
+                                1010
+                                0011</output>
+                            <div class="telemetry" aria-label="Conversion details">
+                                <div><span>Bit count</span><strong id="bit-count">12</strong></div>
+                                <div><span>Byte count</span><strong id="byte-count">2</strong></div>
+                                <div><span>Decimal value</span><strong id="decimal-value">419</strong></div>
+                            </div>
+                            <div class="output-actions">
+                                <button type="button" class="button button-primary" id="copy-button"><svg
+                                        class="copy-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                        <rect x="7" y="3.5" width="9.5" height="12" rx="1.5" />
+                                        <path
+                                            d="M13 16.5v.25A1.25 1.25 0 0 1 11.75 18h-7A1.25 1.25 0 0 1 3.5 16.75v-9A1.25 1.25 0 0 1 4.75 6.5H6" />
+                                    </svg><span id="copy-button-label">Copy Binary</span></button>
+                                <button type="button" class="button button-quiet" id="download-button">Download
+                                    .txt</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+                </section>
+
+                <section class="steps-section" id="step-by-step" aria-labelledby="steps-title">
+                    <div class="section-heading compact-heading">
+                        <div>
+                            <h2 id="steps-title">Step-by-step breakdown</h2>
+                        </div>
+                        <p id="steps-caption">Each hex digit becomes one 4-bit group.</p>
+                    </div>
+                    <div class="step-track" id="step-track" aria-live="polite"></div>
+                </section>
+            </section>
+
+            <section class="reference-section" id="conversion-table" aria-labelledby="table-title">
+                <div class="page-shell">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Quick reference</p>
+                            <h2 id="table-title">Hexadecimal to binary conversion table</h2>
+                        </div>
+                        <p>Every hex symbol, mapped to its binary, decimal, and octal value.</p>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Hex</th>
+                                    <th scope="col">4-bit binary</th>
+                                    <th scope="col">Decimal</th>
+                                    <th scope="col">Octal</th>
+                                    <th scope="col"><span class="visually-hidden">Copy value</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="conversion-rows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="how-section" id="how-it-works" aria-labelledby="how-title">
+                <div class="page-shell">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">The method</p>
+                            <h2 id="how-title">How to convert hex to binary manually</h2>
+                        </div>
+                        <p>Use the 8-4-2-1 method. One hex digit represents four binary bits because 2<sup>4</sup> = 16.
+                        </p>
+                    </div>
+                    <div class="method-grid">
+                        <article class="method-step"><span class="step-number">1</span>
+                            <h3>Separate the digits</h3>
+                            <p>Read the hexadecimal number one character at a time. A–F represent decimal values 10–15.
+                            </p>
+                        </article>
+                        <article class="method-step"><span class="step-number">2</span>
+                            <h3>Map each digit to four bits</h3>
+                            <p>Use the 8, 4, 2, and 1 place values to write each digit as a 4-bit binary group.</p>
+                        </article>
+                        <article class="method-step"><span class="step-number">3</span>
+                            <h3>Join the groups</h3>
+                            <p>Place each group in order. Keep the spaces to see where each original hex digit begins.
+                            </p>
+                        </article>
+                    </div>
+                    <div class="examples-grid" aria-label="Conversion examples">
+                        <article class="example-card"><span>Single byte</span>
+                            <p><code>0xFF</code><b>→</b><code>1111 1111</code></p><small>255 in decimal</small>
+                        </article>
+                        <article class="example-card"><span>Hex color code</span>
+                            <p><code>#FF8000</code><b>→</b><code>11111111 10000000 00000000</code></p><small>Three 8-bit
+                                RGB
+                                channels</small>
+                        </article>
+                        <article class="example-card"><span>32-bit memory address</span>
+                            <p><code>0xDEADBEEF</code><b>→</b><code>11011110 10101101 10111110 11101111</code></p>
+                            <small>Four bytes, shown in order</small>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="code-section" aria-labelledby="code-title">
+                <div class="page-shell code-layout">
+                    <div class="section-heading code-heading">
+                        <div>
+                            <p class="eyebrow">For your own code</p>
+                            <h2 id="code-title">Convert hex programmatically</h2>
+                        </div>
+                        <p>Preserve the width by padding to four bits per hexadecimal digit.</p>
+                    </div>
+                    <div class="code-card">
+                        <div class="code-tabs" role="tablist" aria-label="Programming language">
+                            <button type="button" id="tab-javascript" role="tab" aria-selected="true"
+                                aria-controls="code-sample" data-language="javascript">JavaScript</button>
+                            <button type="button" id="tab-python" role="tab" aria-selected="false"
+                                aria-controls="code-sample" data-language="python" tabindex="-1">Python</button>
+                            <button type="button" id="tab-cpp" role="tab" aria-selected="false"
+                                aria-controls="code-sample" data-language="cpp" tabindex="-1">C++</button>
+                        </div>
+                        <pre><code id="code-sample" role="tabpanel" aria-labelledby="tab-javascript">const digits = hex.replace(/\s+/g, '').replace(/^(?:0x|#)/i, '');
+BigInt(`0x${digits}`).toString(2).padStart(digits.length * 4, '0')</code></pre>
+                        <button type="button" class="copy-code" id="copy-code"><svg class="copy-icon"
+                                viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <rect x="7" y="3.5" width="9.5" height="12" rx="1.5" />
+                                <path
+                                    d="M13 16.5v.25A1.25 1.25 0 0 1 11.75 18h-7A1.25 1.25 0 0 1 3.5 16.75v-9A1.25 1.25 0 0 1 4.75 6.5H6" />
+                            </svg>Copy
+                            snippet</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="faq-section" aria-labelledby="faq-title">
+                <div class="page-shell faq-layout">
+                    <div class="section-heading faq-heading">
+                        <div>
+                            <p class="eyebrow">Good to know</p>
+                            <h2 id="faq-title">Frequently asked questions</h2>
+                        </div>
+                        <p>Notes on bit width, prefixes, and privacy.</p>
+                    </div>
+                    <div class="faq-list">
+                        <details>
+                            <summary>How do you convert hexadecimal to binary?</summary>
+                            <p>Convert each hexadecimal digit to its four-bit binary equivalent, then join the groups in
+                                the
+                                same order. For example, hexadecimal A is 1010, so 2A becomes 0010 1010 when leading
+                                zeros
+                                are preserved.</p>
+                        </details>
+                        <details>
+                            <summary>Why does each hex digit equal four binary bits?</summary>
+                            <p>A binary group of four bits has 16 possible values, from 0000 to 1111. Hexadecimal also
+                                has
+                                16 symbols (0–9 and A–F), so one hex digit maps exactly to four bits: 2⁴ = 16.</p>
+                        </details>
+                        <details>
+                            <summary>Should I keep leading zeros in a binary conversion?</summary>
+                            <p>For <code>2F</code>, preserving its 8-bit width gives <code>0010 1111</code>; removing
+                                leading zeros gives <code>101111</code>.
+                                Keep zeros when the bit width matters, such as bytes, colors, or memory values. Turn
+                                the option off to see the shortest numeric binary representation.</p>
+                        </details>
+                        <details>
+                            <summary>Can I convert hex color codes such as #FF5733?</summary>
+                            <p>Yes. Enter a six-digit color code with or without the # prefix. The converter handles
+                                each
+                                red, green, and blue pair as an 8-bit value.</p>
+                        </details>
+                        <details>
+                            <summary>Does this converter support 0x prefixes and large numbers?</summary>
+                            <p>Yes. You can enter values with 0x or 0X prefixes, and the converter uses BigInt for the
+                                decimal value so large inputs are not rounded or overflowed.</p>
+                        </details>
+                        <details>
+                            <summary>Is my input sent to a server?</summary>
+                            <p>No. Conversion runs locally in your browser. The tool does not send your input to a
+                                server.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="site-footer site-footer-home">
+        <div class="page-shell">
+            <nav class="footer-links" aria-label="Support and policies">
+                <a href="privacy.html">Privacy</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+
+</html>
