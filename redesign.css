@@ -1058,15 +1058,12 @@ tbody tr:hover {
 
 .ad-slot-top {
     width: 100%;
-    min-height: 250px;
-    height: 250px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: transparent;
 }
 
 .ad-slot-top>.adsbygoogle {
+    display: block;
+    width: 100%;
     text-align: center;
 }
 
