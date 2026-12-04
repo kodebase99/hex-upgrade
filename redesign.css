@@ -1066,6 +1066,10 @@ tbody tr:hover {
     background: transparent;
 }
 
+.ad-slot-top>.adsbygoogle {
+    text-align: center;
+}
+
 .page-layout {
     width: min(1448px, calc(100% - 48px));
     margin-inline: auto;
