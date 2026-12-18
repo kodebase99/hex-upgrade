@@ -933,6 +933,43 @@ tbody tr:hover {
     justify-content: center;
 }
 
+.site-footer-home {
+    padding-top: 0;
+}
+
+.badge-row {
+    padding-block: 8px;
+    border-top: 1px solid var(--line);
+    background: #f8fafc;
+}
+
+.badge-list {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    list-style: none;
+}
+
+.badge-list a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge-list li {
+    display: flex;
+}
+
+.badge-list img {
+    display: block;
+    width: 148px;
+    height: 40px;
+}
+
 .site-footer p {
     margin: 0;
     color: #46566d;
