@@ -1,3 +1,16 @@
+function initializeBadgeMarquee() {
+    const track = document.querySelector('.badge-track');
+    const badgeList = track?.querySelector('.badge-list');
+    if (!track || !badgeList) return;
+    const clone = badgeList.cloneNode(true);
+    clone.classList.add('badge-list-clone');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('a').forEach((link) => {
+        link.tabIndex = -1;
+    });
+    track.append(clone);
+}
+
 const sourceInput = document.querySelector('#source-input');
 const sourceLabel = document.querySelector('#source-label');
 const inputHint = document.querySelector('#input-hint');
@@ -330,5 +343,6 @@ document.querySelectorAll('.code-tabs button').forEach((tab, index, tabs) => {
 });
 document.querySelector('#copy-code').addEventListener('click', () => copyText(document.querySelector('#code-sample').textContent, 'Snippet copied'));
 
+initializeBadgeMarquee();
 populateTable();
 convert();

@@ -938,20 +938,44 @@ tbody tr:hover {
 }
 
 .badge-row {
+    overflow: hidden;
     padding-block: 8px;
     border-top: 1px solid var(--line);
     background: #f8fafc;
 }
 
+.badge-marquee {
+    overflow: hidden;
+}
+
+.badge-track {
+    width: max-content;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: badge-marquee 38s linear infinite;
+}
+
+.badge-track:hover,
+.badge-track:focus-within {
+    animation-play-state: paused;
+}
+
 .badge-list {
+    flex: none;
     margin: 0;
     padding: 0;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
-    justify-content: center;
     gap: 16px;
     list-style: none;
+}
+
+.badge-list li {
+    flex: none;
+    display: flex;
+    align-items: center;
 }
 
 .badge-list a {
@@ -960,14 +984,17 @@ tbody tr:hover {
     justify-content: center;
 }
 
-.badge-list li {
-    display: flex;
-}
-
 .badge-list img {
     display: block;
     width: 148px;
     height: 40px;
+    object-fit: contain;
+}
+
+@keyframes badge-marquee {
+    to {
+        transform: translateX(calc(-50% - 8px));
+    }
 }
 
 .site-footer p {
@@ -1098,10 +1125,13 @@ tbody tr:hover {
     background: transparent;
 }
 
-.ad-slot-top>.adsbygoogle {
-    display: block;
+.top_ad_responsive {
     width: 100%;
-    text-align: center;
+    height: 90px;
+}
+
+.top_ad_responsive[data-ad-status="unfilled"] {
+    display: none !important;
 }
 
 .page-layout {
@@ -1118,7 +1148,11 @@ tbody tr:hover {
     width: 100%;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 500px) {
+    .top_ad_responsive {
+        height: 100px;
+    }
+
     .page-shell {
         width: min(calc(100% - 36px), 580px);
     }
@@ -1464,5 +1498,17 @@ tbody tr:hover {
     *::after {
         scroll-behavior: auto !important;
         transition-duration: .01ms !important;
+    }
+
+    .badge-marquee {
+        overflow-x: auto;
+    }
+
+    .badge-track {
+        animation: none;
+    }
+
+    .badge-list-clone {
+        display: none;
     }
 }
