@@ -1130,7 +1130,7 @@ tbody tr:hover {
     height: 90px;
 }
 
-.top_ad_responsive[data-ad-status="unfilled"] {
+ins.adsbygoogle[data-ad-status="unfilled"] {
     display: none !important;
 }
 
@@ -1283,6 +1283,12 @@ tbody tr:hover {
 
     .site-footer p {
         width: 100%;
+    }
+}
+
+@media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+    .top_ad_responsive {
+        height: 100px;
     }
 }
 
