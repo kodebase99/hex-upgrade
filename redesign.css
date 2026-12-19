@@ -984,6 +984,24 @@ tbody tr:hover {
     justify-content: center;
 }
 
+.badge-list .badge-text-link {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.badge-list .badge-text-link:hover {
+    border-color: #b7c4ed;
+    background: var(--blue-soft);
+}
+
 .badge-list img {
     display: block;
     width: 148px;
