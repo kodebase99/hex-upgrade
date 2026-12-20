@@ -584,7 +584,7 @@ input[type="checkbox"] {
     background: #edf1f7;
     color: #52627a;
     text-align: center;
-    font: 500 10px var(--mono);
+    font: 500 11px var(--mono);
 }
 
 .bit-weight.is-set {
@@ -1304,6 +1304,49 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 }
 
+@media (min-width: 501px) and (max-width: 760px) {
+    .page-layout {
+        width: calc(100% - 32px);
+    }
+
+    .hero-copy {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .hero-description {
+        max-width: 560px;
+    }
+
+    .converter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .input-panel {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .step-track,
+    .method-grid,
+    .examples-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .code-layout,
+    .faq-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .section-heading:not(.compact-heading) {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
 @media (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
     .top_ad_responsive {
         height: 100px;
@@ -1335,6 +1378,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 
     .header-nav a {
         font-size: 11px;
+        min-height: 40px;
     }
 
     .input-panel,
@@ -1353,13 +1397,13 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 
     .sample-chip {
-        min-height: 32px;
+        min-height: 40px;
         padding-inline: 8px;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .pad-option select {
-        min-height: 34px;
+        min-height: 40px;
     }
 
     textarea {
@@ -1374,8 +1418,12 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 
     .button {
-        min-height: 36px;
+        min-height: 40px;
         padding-inline: 10px;
+    }
+
+    .check-option {
+        min-height: 40px;
     }
 
     .format-options {
@@ -1400,7 +1448,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 
     .format-options {
         grid-template-columns: 1fr;
-        font-size: 11px;
+        font-size: 12px;
     }
 
     .pad-option {
@@ -1408,7 +1456,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 
     .button-swap {
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .telemetry {
@@ -1416,7 +1464,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 
     .telemetry span {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .telemetry strong {
@@ -1431,7 +1479,12 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     .compact-heading>p {
         max-width: none;
         text-align: left;
-        font-size: 11px;
+        font-size: 12px;
+    }
+
+    .code-tabs button,
+    .copy-code {
+        min-height: 40px;
     }
 
     .step-track {
@@ -1489,9 +1542,9 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 
     .header-nav a {
-        min-height: 28px;
+        min-height: 40px;
         padding-inline: 5px;
-        font-size: 10px;
+        font-size: 11px;
         white-space: nowrap;
     }
 
@@ -1505,8 +1558,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
     }
 
     .table-copy {
-        width: 28px;
-        height: 28px;
+        width: 36px;
+        height: 36px;
     }
 
     .table-copy .copy-icon {

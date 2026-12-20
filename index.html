@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#142238">
     <meta name="description"
-        content="Convert hexadecimal to binary with our free converter. Handle large hex values, follow step-by-step results, copy binary output, and use the conversion chart.">
+        content="Convert hexadecimal to binary, including negative values, fractions, and byte lists. See exact decimal values and step-by-step digit calculations, then copy or download results.">
     <meta property="og:image" content="https://hextobinary.com/og.png">
     <link rel="canonical" href="https://hextobinary.com/">
     <link rel="icon" href="favicon.ico" sizes="any" type="image/x-icon">
-    <title>Hex to Binary Converter - Convert Hexadecimal to Binary Online</title>
+    <title>Hex to Binary Converter | Fractions, Negatives & Byte Lists</title>
     <link rel="stylesheet" href="redesign.css">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TSC952Z3ZQ"></script>
     <script>
@@ -31,7 +31,7 @@
         "url": "https://hextobinary.com/",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "Any",
-        "description": "Convert hexadecimal values to binary locally, with nibble grouping, leading-zero controls, and conversion steps.",
+        "description": "Convert hexadecimal values to binary, including signed numbers, fractions, and byte lists, with exact decimal values and step-by-step digit breakdowns.",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       },
       {
@@ -52,6 +52,8 @@
           { "@type": "Question", "name": "Should I keep leading zeros in a binary conversion?", "acceptedAnswer": { "@type": "Answer", "text": "For 2F, preserving its 8-bit width gives 0010 1111; removing leading zeros gives 101111. Keep zeros when the bit width matters, such as bytes, colors, or memory values. Turn the option off to see the shortest numeric binary representation." } },
           { "@type": "Question", "name": "Can I convert hex color codes such as #FF5733?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Enter a six-digit color code with or without the # prefix. The converter handles each red, green, and blue pair as an 8-bit value." } },
           { "@type": "Question", "name": "Does this converter support 0x prefixes and large numbers?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. You can enter values with 0x or 0X prefixes, and the converter uses BigInt for the decimal value so large inputs are not rounded or overflowed." } },
+          { "@type": "Question", "name": "Can I convert negative hexadecimal numbers and fractions?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Enter a leading minus sign for negative values and a period for the fractional part, such as -A.8. The sign is preserved as signed notation; no fixed-width two's-complement encoding is assumed. The decimal value is calculated exactly." } },
+          { "@type": "Question", "name": "Can I convert a list of bytes?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Separate hexadecimal bytes with spaces, commas, or semicolons, such as 7F, 00, A5. In Binary to Hex mode, enter binary bytes using the same separators." } },
           { "@type": "Question", "name": "Is my input sent to a server?", "acceptedAnswer": { "@type": "Answer", "text": "No. Conversion runs locally in your browser. The tool does not send your input to a server." } }
         ]
       }
@@ -84,9 +86,7 @@
             <section class="hero page-shell" aria-labelledby="page-title">
                 <div class="hero-copy">
                     <h1 id="page-title">Hex to Binary Converter</h1>
-                    <p class="hero-description">Convert base-16 values to binary. Prefixes, leading zeros, and large
-                        numbers
-                        are supported.</p>
+                    <p class="hero-description">Convert base-16 values to binary, including negative numbers, fractions, and byte lists. Follow each digit’s calculation and see the exact decimal value.</p>
                 </div>
 
                 <section class="converter" aria-label="Number base converter">
@@ -102,6 +102,8 @@
                                 <button type="button" class="sample-chip" data-value="0x1A3">0x1A3</button>
                                 <button type="button" class="sample-chip" data-value="#FF5733">#FF5733</button>
                                 <button type="button" class="sample-chip" data-value="DEADBEEF">DEADBEEF</button>
+                                <button type="button" class="sample-chip" data-value="-A.8">-A.8</button>
+                                <button type="button" class="sample-chip" data-value="7F, 00, A5">7F, 00, A5</button>
                             </div>
                             <textarea id="source-input" spellcheck="false" autocapitalize="off" autocomplete="off"
                                 aria-describedby="input-hint input-error" aria-label="Hexadecimal input"
@@ -165,7 +167,7 @@
                         <div>
                             <h2 id="steps-title">Step-by-step breakdown</h2>
                         </div>
-                        <p id="steps-caption">Each hex digit becomes one 4-bit group.</p>
+                        <p id="steps-caption">See each integer and fractional hex digit mapped to four binary bits.</p>
                     </div>
                     <div class="step-track" id="step-track" aria-live="polite"></div>
                 </section>
@@ -204,7 +206,7 @@
                             <p class="eyebrow">The method</p>
                             <h2 id="how-title">How to convert hex to binary manually</h2>
                         </div>
-                        <p>Use the 8-4-2-1 method. One hex digit represents four binary bits because 2<sup>4</sup> = 16.
+                        <p>Use the 8-4-2-1 method. Each hex digit represents four binary bits; fractional digits follow the radix point, and a leading minus sign is preserved.
                         </p>
                     </div>
                     <div class="method-grid">
@@ -278,7 +280,7 @@ BigInt(`0x${digits}`).toString(2).padStart(digits.length * 4, '0')</code></pre>
                             <p class="eyebrow">Good to know</p>
                             <h2 id="faq-title">Frequently asked questions</h2>
                         </div>
-                        <p>Notes on bit width, prefixes, and privacy.</p>
+                        <p>Notes on signed values, fractions, byte lists, and privacy.</p>
                     </div>
                     <div class="faq-list">
                         <details>
@@ -309,9 +311,16 @@ BigInt(`0x${digits}`).toString(2).padStart(digits.length * 4, '0')</code></pre>
                                 red, green, and blue pair as an 8-bit value.</p>
                         </details>
                         <details>
+                            <summary>Can I convert negative hexadecimal numbers and fractions?</summary>
+                            <p>Yes. Enter a leading minus sign for negative values and a period for the fractional part, such as <code>-A.8</code>. The sign is preserved as signed notation; no fixed-width two’s-complement encoding is assumed. The decimal value is calculated exactly.</p>
+                        </details>
+                        <details>
+                            <summary>Can I convert a list of bytes?</summary>
+                            <p>Yes. Separate hexadecimal bytes with spaces, commas, or semicolons, such as <code>7F, 00, A5</code>. In Binary to Hex mode, enter binary bytes using the same separators.</p>
+                        </details>
+                        <details>
                             <summary>Does this converter support 0x prefixes and large numbers?</summary>
-                            <p>Yes. You can enter values with 0x or 0X prefixes, and the converter uses BigInt for the
-                                decimal value so large inputs are not rounded or overflowed.</p>
+                            <p>Yes. You can enter values with 0x or 0X prefixes, and large integer values are handled without JavaScript number rounding.</p>
                         </details>
                         <details>
                             <summary>Is my input sent to a server?</summary>
@@ -403,7 +412,7 @@ BigInt(`0x${digits}`).toString(2).padStart(digits.length * 4, '0')</code></pre>
                             <span style="display:flex;flex-direction:column;line-height:1.2">
                                 <span style="font-weight:700;font-size:12px;color:#15170F">Featured on
                                     launched.tools</span>
-                                <span style="font-size:10px;color:#878C79">REVIEWED ✓</span>
+                                <span style="font-size:10px;color:#62684F">REVIEWED ✓</span>
                             </span>
                         </a>
                     </li>

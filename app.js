@@ -35,37 +35,79 @@ const codeSamples = {
     cpp: 'for (char digit : hex)\n    std::cout << std::bitset<4>(std::stoi(std::string(1, digit), nullptr, 16));'
 };
 
-function normalizeInput(value) {
-    let normalized = value.replace(/\s+/g, '');
-    if (reverseMode) {
-        normalized = normalized.replace(/^0b/i, '');
-        if (!/^[01]*$/.test(normalized)) throw new Error('Use only 0 and 1 for binary input.');
-    } else {
-        normalized = normalized.replace(/^0x/i, '').replace(/^#/, '');
-        if (!/^[0-9a-f]*$/i.test(normalized)) throw new Error('Use hexadecimal digits 0–9 and A–F.');
+function parseInput(value, isBinary) {
+    const raw = value.trim();
+    if (!raw) return null;
+    const tokens = raw.split(/[\s,;]+/).filter(Boolean);
+    const radix = isBinary ? 2 : 16;
+    const validDigits = isBinary ? /^[01]+$/ : /^[0-9a-f]+$/i;
+    const stripPrefix = (token) => token.replace(isBinary ? /^0b/i : /^(?:0x|#)/i, '');
+    const bytes = tokens.map(stripPrefix);
+    const maxLength = isBinary ? 8 : 2;
+    const isByteList = /[,;]/.test(raw) || (tokens.length > 1 && bytes.every((byte) => byte.length <= maxLength && (!isBinary || byte.length === 8)));
+    if (isByteList) {
+        if (bytes.some((byte) => !validDigits.test(byte) || byte.length > maxLength)) {
+            throw new Error(`Enter byte values using up to ${maxLength} ${isBinary ? 'binary digits' : 'hexadecimal digits'} each.`);
+        }
+        return { isByteList: true, bytes, negative: false, integer: '', fraction: '', radix };
     }
-    return normalized;
+    let token = raw.replace(/[\s,;]+/g, '');
+    const negative = token.startsWith('-');
+    if (negative) token = token.slice(1);
+    token = stripPrefix(token);
+    if ((token.match(/\./g) || []).length > 1) throw new Error('Use only one radix point.');
+    const [integer = '', fraction = ''] = token.split('.');
+    if ((!integer && !fraction) || (integer && !validDigits.test(integer)) || (fraction && !validDigits.test(fraction))) {
+        throw new Error(isBinary ? 'Use only 0 and 1, with an optional binary point.' : 'Use hexadecimal digits 0–9 and A–F, with an optional radix point.');
+    }
+    return { isByteList: false, bytes: [], negative, integer, fraction, radix };
 }
 
-function binaryFromHex(hex) {
-    const nibbles = [...hex].map((digit) => Number.parseInt(digit, 16).toString(2).padStart(4, '0'));
-    let bits = nibbles.join('');
-    if (!zerosToggle.checked) bits = bits.replace(/^0+(?=.)/, '');
-    return { bits: bits || '0', hex };
+function integerToBits(digits, radix) {
+    const width = radix === 16 ? 4 : 1;
+    return [...(digits || '0')].map((digit) => Number.parseInt(digit, radix).toString(2).padStart(width, '0')).join('');
 }
 
-function hexFromBinary(binary) {
-    let bits = binary || '0';
-    if (!zerosToggle.checked) bits = bits.replace(/^0+(?=.)/, '');
-    if (zerosToggle.checked) bits = bits.padStart(Math.ceil(bits.length / 4) * 4, '0');
-    bits = padBits(bits);
-    const conversionBits = bits.padStart(Math.ceil(bits.length / 4) * 4, '0');
+function bitsToHex(bits, isFraction = false) {
+    if (!bits) return '';
+    const padded = isFraction
+        ? bits.padEnd(Math.ceil(bits.length / 4) * 4, '0')
+        : bits.padStart(Math.ceil(bits.length / 4) * 4, '0');
     let hex = '';
-    for (let index = 0; index < conversionBits.length; index += 4) {
-        hex += Number.parseInt(conversionBits.slice(index, index + 4), 2).toString(16).toUpperCase();
+    for (let index = 0; index < padded.length; index += 4) {
+        hex += Number.parseInt(padded.slice(index, index + 4), 2).toString(16).toUpperCase();
     }
+    return hex;
+}
+
+function exactDecimal(integer, fraction, radix) {
+    const whole = BigInt(`${radix === 16 ? '0x' : '0b'}${integer || '0'}`);
+    if (!fraction) return whole.toString();
+    const fractionValue = BigInt(`${radix === 16 ? '0x' : '0b'}${fraction}`);
+    const scale = fraction.length * (radix === 16 ? 4 : 1);
+    const decimalFraction = (fractionValue * (5n ** BigInt(scale))).toString().padStart(scale, '0').replace(/0+$/, '');
+    return decimalFraction ? `${whole}.${decimalFraction}` : whole.toString();
+}
+
+function groupBinarySegment(bits, fromRight = true) {
+    if (!groupToggle.checked || !bits) return bits;
+    return fromRight ? bits.replace(/(\d)(?=(\d{4})+$)/g, '$1 ') : bits.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+function binaryFromHex(parsed) {
+    let bits = integerToBits(parsed.integer, 16);
+    if (!zerosToggle.checked) bits = bits.replace(/^0+(?=.)/, '');
+    return { bits: padBits(bits || '0'), fraction: [...parsed.fraction].map((digit) => Number.parseInt(digit, 16).toString(2).padStart(4, '0')).join(''), hex: parsed.integer.toUpperCase() || '0', hexFraction: parsed.fraction.toUpperCase() };
+}
+
+function hexFromBinary(parsed) {
+    let bits = parsed.integer || '0';
+    if (!zerosToggle.checked) bits = bits.replace(/^0+(?=.)/, '');
+    bits = padBits(bits);
+    let hex = bitsToHex(bits) || '0';
+    let hexFraction = bitsToHex(parsed.fraction, true).replace(/0+$/, '');
     if (!zerosToggle.checked && !Number(padSelect.value)) hex = hex.replace(/^0+(?=.)/, '');
-    return { bits, hex: hex || '0' };
+    return { bits, fraction: parsed.fraction, hex, hexFraction };
 }
 
 function padBits(bits) {
@@ -75,20 +117,24 @@ function padBits(bits) {
     return bits.padStart(targetLength, '0');
 }
 
-function groupBits(bits) {
-    if (!groupToggle.checked) return bits;
-    const firstGroupLength = bits.length % 4 || 4;
-    const groups = [bits.slice(0, firstGroupLength)];
-    for (let index = firstGroupLength; index < bits.length; index += 4) groups.push(bits.slice(index, index + 4));
-    return groups.join(' ');
-}
-
 function groupHex(hex) {
     if (!groupToggle.checked) return hex;
     return hex.replace(/(.{4})(?=.)/g, '$1 ');
 }
 
-function makeStepCard(digit, index) {
+function formatBinary(integer, fraction, isByteList = false) {
+    if (isByteList) return integer;
+    const whole = groupBinarySegment(integer);
+    const fractional = groupBinarySegment(fraction, false);
+    return `${whole}${fractional ? `.${fractional}` : ''}`;
+}
+
+function formatHex(integer, fraction, isByteList = false) {
+    if (isByteList) return groupToggle.checked ? integer : integer.replace(/\s/g, '');
+    return `${groupHex(integer)}${fraction ? `.${groupHex(fraction)}` : ''}`;
+}
+
+function makeStepCard(digit, index, label = `Digit ${index + 1}`) {
     const value = Number.parseInt(digit, 16);
     const bits = value.toString(2).padStart(4, '0');
     const card = document.createElement('article');
@@ -96,7 +142,7 @@ function makeStepCard(digit, index) {
     const head = document.createElement('div');
     head.className = 'step-card-head';
     const position = document.createElement('span');
-    position.textContent = `Digit ${index + 1}`;
+    position.textContent = label;
     const hex = document.createElement('strong');
     hex.textContent = digit;
     head.append(position, hex);
@@ -123,59 +169,75 @@ function makeStepCard(digit, index) {
     return card;
 }
 
-function renderSteps(hex) {
+function renderSteps(hex, fraction = '') {
     stepTrack.replaceChildren();
     if (!hex) {
         const empty = document.createElement('p');
         empty.className = 'empty-steps';
-        empty.textContent = 'Enter a value to see each hexadecimal digit mapped to four binary bits.';
+        empty.textContent = 'Enter a value to see its digits mapped to binary place values.';
         stepTrack.append(empty);
         return;
     }
-    [...hex.slice(0, 16)].forEach((digit, index) => stepTrack.append(makeStepCard(digit, index)));
-    if (hex.length > 16) {
+    const digits = [...hex].map((digit, index) => ({ digit, label: `Integer digit ${index + 1}` }))
+        .concat([...fraction].map((digit, index) => ({ digit, label: `Fraction digit ${index + 1}` })));
+    digits.slice(0, 16).forEach(({ digit, label }, index) => stepTrack.append(makeStepCard(digit, index, label)));
+    if (digits.length > 16) {
         const remainder = document.createElement('p');
         remainder.className = 'empty-steps';
-        remainder.textContent = `${hex.length - 16} more digit${hex.length === 17 ? '' : 's'} omitted from this breakdown.`;
+        remainder.textContent = `${digits.length - 16} more digit${digits.length === 17 ? '' : 's'} omitted from this breakdown.`;
         stepTrack.append(remainder);
     }
 }
 
-function updateTelemetry(bits, decimal) {
-    const hasValue = bits.length > 0;
-    document.querySelector('#bit-count').textContent = hasValue ? bits.length.toLocaleString() : '—';
-    document.querySelector('#byte-count').textContent = hasValue ? Math.ceil(bits.length / 8).toLocaleString() : '—';
+function updateTelemetry(bits, decimal, byteCount = null) {
+    const bitCount = bits.replace(/[^01]/g, '').length;
+    const hasValue = bitCount > 0;
+    document.querySelector('#bit-count').textContent = hasValue ? bitCount.toLocaleString() : '—';
+    document.querySelector('#byte-count').textContent = hasValue ? (byteCount ?? Math.ceil(bitCount / 8)).toLocaleString() : '—';
     document.querySelector('#decimal-value').textContent = hasValue ? decimal.toString() : '—';
 }
 
 function convert() {
     inputError.textContent = '';
     try {
-        const normalized = normalizeInput(sourceInput.value);
-        if (!normalized) {
+        const parsed = parseInput(sourceInput.value, reverseMode);
+        if (!parsed) {
             resultOutput.textContent = '';
             updateTelemetry('', 0n);
             renderSteps('');
             return;
         }
-        let bits;
-        let hex;
+        let bits = '';
+        let hexForSteps = '';
+        let fractionForSteps = '';
         let decimal;
-        if (reverseMode) {
-            const converted = hexFromBinary(normalized);
-            bits = converted.bits;
-            hex = converted.hex;
-            decimal = BigInt(`0b${normalized || '0'}`);
-            resultOutput.textContent = groupHex(hex);
+        let byteCount = null;
+        if (parsed.isByteList) {
+            const binaryBytes = parsed.bytes.map((byte) => reverseMode ? byte.padStart(8, '0') : integerToBits(byte, 16).padStart(8, '0'));
+            const hexBytes = parsed.bytes.map((byte) => reverseMode
+                ? bitsToHex(byte.padStart(8, '0')).slice(-2)
+                : byte.toUpperCase().padStart(2, '0'));
+            bits = binaryBytes.join('');
+            hexForSteps = hexBytes.join('');
+            decimal = parsed.bytes.map((byte) => parseInt(byte, reverseMode ? 2 : 16).toString()).join(', ');
+            byteCount = parsed.bytes.length;
+            resultOutput.textContent = reverseMode
+                ? formatHex(hexBytes.join(' '), '', true)
+                : (groupToggle.checked ? binaryBytes.join(' ') : binaryBytes.join(''));
         } else {
-            const converted = binaryFromHex(normalized.toUpperCase());
-            bits = padBits(converted.bits);
-            hex = converted.hex;
-            decimal = BigInt(`0x${normalized || '0'}`);
-            resultOutput.textContent = groupBits(bits);
+            const converted = reverseMode ? hexFromBinary(parsed) : binaryFromHex(parsed);
+            bits = `${converted.bits}${converted.fraction ? `.${converted.fraction}` : ''}`;
+            hexForSteps = converted.hex;
+            fractionForSteps = converted.hexFraction;
+            const decimalValue = exactDecimal(parsed.integer, parsed.fraction, parsed.radix);
+            decimal = parsed.negative && decimalValue !== '0' ? `-${decimalValue}` : decimalValue;
+            const sign = parsed.negative && decimalValue !== '0' ? '-' : '';
+            resultOutput.textContent = reverseMode
+                ? `${sign}${formatHex(converted.hex, converted.hexFraction)}`
+                : `${sign}${formatBinary(converted.bits, converted.fraction)}`;
         }
-        updateTelemetry(bits, decimal);
-        renderSteps(hex.toUpperCase());
+        updateTelemetry(bits, decimal, byteCount);
+        renderSteps(hexForSteps, fractionForSteps);
     } catch (error) {
         resultOutput.textContent = '';
         updateTelemetry('', 0n);
@@ -237,7 +299,7 @@ function createCopyIcon() {
 }
 
 function setMode() {
-    const nextInput = resultOutput.textContent.replace(/\s+/g, '') || sourceInput.value;
+    const nextInput = resultOutput.textContent.trim() || sourceInput.value;
     reverseMode = !reverseMode;
     sourceLabel.innerHTML = reverseMode ? 'Binary Input <span>(Base-2)</span>' : 'Hexadecimal Input <span>(Base-16)</span>';
     sourceInput.setAttribute('aria-label', reverseMode ? 'Binary input' : 'Hexadecimal input');
@@ -245,7 +307,9 @@ function setMode() {
     inputHint.textContent = reverseMode ? 'BIN' : 'HEX';
     outputHint.textContent = reverseMode ? 'HEX' : 'BIN';
     resultLabel.innerHTML = reverseMode ? 'Hexadecimal Output <span>(Base-16)</span>' : 'Binary Output <span>(Base-2)</span>';
-    stepsCaption.textContent = reverseMode ? 'Each 4-bit group maps to one hex digit.' : 'Each hex digit becomes one 4-bit group.';
+    stepsCaption.textContent = reverseMode
+        ? 'Each four-bit group maps to one hex digit, including fractional digits.'
+        : 'Each hex digit maps to four binary bits, including fractional digits.';
     document.querySelector('#swap-button').textContent = reverseMode ? 'Swap to Hex → Binary' : 'Swap to Binary → Hex';
     copyButtonLabel.textContent = reverseMode ? 'Copy Hex' : 'Copy Binary';
     sourceInput.value = nextInput;
