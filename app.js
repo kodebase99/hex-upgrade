@@ -28,7 +28,6 @@ const toast = document.querySelector('#toast');
 let reverseMode = false;
 let toastTimer;
 
-const hexDigits = '0123456789ABCDEF';
 const codeSamples = {
     javascript: "const digits = hex.replace(/\\s+/g, '').replace(/^(?:0x|#)/i, '');\nBigInt(`0x${digits}`).toString(2).padStart(digits.length * 4, '0')",
     python: "digits = ''.join(hex_str.split()).removeprefix('#').removeprefix('0x').removeprefix('0X')\nformat(int(digits, 16), f'0{len(digits) * 4}b')",
@@ -280,24 +279,6 @@ async function copyText(text, successMessage) {
     showToast(copied ? successMessage : 'Copy failed. Select and copy the text instead.');
 }
 
-function createCopyIcon() {
-    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    icon.setAttribute('viewBox', '0 0 20 20');
-    icon.setAttribute('fill', 'none');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.classList.add('copy-icon');
-    const front = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    front.setAttribute('x', '7');
-    front.setAttribute('y', '3.5');
-    front.setAttribute('width', '9.5');
-    front.setAttribute('height', '12');
-    front.setAttribute('rx', '1.5');
-    const back = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    back.setAttribute('d', 'M13 16.5v.25A1.25 1.25 0 0 1 11.75 18h-7A1.25 1.25 0 0 1 3.5 16.75v-9A1.25 1.25 0 0 1 4.75 6.5H6');
-    icon.append(front, back);
-    return icon;
-}
-
 function setMode() {
     const nextInput = resultOutput.textContent.trim() || sourceInput.value;
     reverseMode = !reverseMode;
@@ -314,36 +295,6 @@ function setMode() {
     copyButtonLabel.textContent = reverseMode ? 'Copy Hex' : 'Copy Binary';
     sourceInput.value = nextInput;
     convert();
-}
-
-function populateTable() {
-    const rows = document.querySelector('#conversion-rows');
-    for (let value = 0; value < 16; value += 1) {
-        const row = document.createElement('tr');
-        const values = [hexDigits[value], value.toString(2).padStart(4, '0'), String(value), value.toString(8).padStart(2, '0')];
-        values.forEach((valueText, index) => {
-            const cell = document.createElement('td');
-            if (index === 1) {
-                const code = document.createElement('code');
-                code.textContent = valueText;
-                cell.append(code);
-            } else {
-                cell.textContent = valueText;
-            }
-            row.append(cell);
-        });
-        const copyCell = document.createElement('td');
-        const copyButton = document.createElement('button');
-        copyButton.type = 'button';
-        copyButton.className = 'table-copy';
-        copyButton.append(createCopyIcon());
-        copyButton.title = `Copy binary for hex ${values[0]}`;
-        copyButton.setAttribute('aria-label', `Copy binary for hex ${values[0]}`);
-        copyButton.addEventListener('click', () => copyText(values[1], 'Binary value copied'));
-        copyCell.append(copyButton);
-        row.append(copyCell);
-        rows.append(row);
-    }
 }
 
 sourceInput.addEventListener('input', convert);
@@ -406,7 +357,10 @@ document.querySelectorAll('.code-tabs button').forEach((tab, index, tabs) => {
     });
 });
 document.querySelector('#copy-code').addEventListener('click', () => copyText(document.querySelector('#code-sample').textContent, 'Snippet copied'));
+document.querySelector('#conversion-rows').addEventListener('click', (event) => {
+    const button = event.target.closest('.table-copy');
+    if (button) copyText(button.dataset.copyValue, 'Binary value copied');
+});
 
 initializeBadgeMarquee();
-populateTable();
 convert();
